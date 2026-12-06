@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "campus-market"
+version = "0.1.0"
+description = "Campus second-hand marketplace with explainable hybrid recommendations"
+requires-python = ">=3.11"
+dependencies = [
+  "Flask>=3.1,<4", "SQLAlchemy>=2.0,<2.1", "PyMySQL[rsa]>=1.1,<2",
+  "scikit-learn>=1.6,<2", "numpy>=2,<3", "scipy>=1.14,<2",
+  "Pillow>=11,<13", "python-dotenv>=1,<2", "waitress>=3,<4", "alembic>=1.15,<2"
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<9", "requests>=2.32,<3"]
+
+[tool.setuptools.packages.find]
+where = ["backend"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["backend"]
+addopts = "-q"
