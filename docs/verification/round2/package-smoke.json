@@ -1,0 +1,11 @@
+{
+  "startup": "normal demo entry from a new unpack directory",
+  "product_counts": {
+    "reference": 6,
+    "trade": 13
+  },
+  "unique_decoded_http_images": 20,
+  "product_sources_verified": 19,
+  "frontend_styles_and_publish_module": true,
+  "recommendation_candidates": 13
+}

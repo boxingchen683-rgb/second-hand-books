@@ -1,5 +1,6 @@
-from datetime import timedelta
-from campus_market.models import now, Item, UserEvent, ItemLog
+from datetime import datetime, timedelta
+from sqlalchemy import select
+from campus_market.models import now, Item, RecommendationLog, UserEvent
 from campus_market.recommendation.engine import HybridRecommender, aggregate
 from campus_market.recommendation.service import train
 
@@ -22,6 +23,7 @@ def test_personalization_and_new_user_interests():
     assert ranked[0]['item_id']==3
     cold=model.rank(items,None,events,[2],stamp,'hybrid',3)
     assert all(x['item_id']>=4 for x in cold)
+    assert {row['reason'] for row in cold} == {'符合你选择的兴趣分类'}
 
 
 def test_item_cf_and_missing_neighbor_fallback():
@@ -68,11 +70,69 @@ def test_corrupt_model_uses_available_items_fallback(app,account):
     assert [row['id'] for row in result.json['data']]==[1]
 
 
-def test_training_preserves_previous_usable_model(app,account):
+def test_training_preserves_previous_usable_model(app, account, monkeypatch):
+    from campus_market.recommendation import service
+
+    cutoff = datetime(2026, 12, 7, 8, 30, 0, 800000)
+    monkeypatch.setattr(service, 'now', lambda: cutoff)
     with app.extensions['session_factory']() as db:
+        db.get(Item, 1).created_at = cutoff - timedelta(milliseconds=10)
+        db.commit()
         train(db,app.config['MODEL_DIR'])
         train(db,app.config['MODEL_DIR'])
     (app.config['MODEL_DIR']/'model.joblib').write_bytes(b'corrupt')
     result=account('buyer').get('/recommendations')
     assert result.status_code==200 and result.json['meta']['fallback'] is False
     assert len(result.json['data'])==1
+
+
+def test_recommendation_log_and_exposures_follow_final_response(app, account, monkeypatch):
+    from campus_market.recommendation import routes
+    with app.extensions['session_factory']() as db:
+        db.add(Item(id=2, seller_id=2, category_id=1, campus_id=1, title='候选教材',
+                    description='模型评分期间售出的构造测试样本。', price=28, condition='全新',
+                    meetup_location='图书馆门口', audit_status='approved'))
+        db.commit()
+
+    class FakeModel:
+        version = 'test-model'
+
+        def rank(self, candidates, *args, **kwargs):
+            assert {row['id'] for row in candidates} == {1, 2}
+            with app.extensions['session_factory']() as db:
+                db.get(Item, 2).trade_status = 'sold'
+                db.commit()
+            return [{'item_id': identifier, 'reason': '测试推荐', 'score': 1}
+                    for identifier in (999, 2, 1)]
+
+    monkeypatch.setattr(routes, 'load', lambda _: FakeModel())
+    buyer = account('buyer')
+    response = buyer.get('/recommendations').get_json()
+    request_id = response['meta']['request_id']
+    endpoint = f'/recommendations/{request_id}/exposures'
+    assert [item['id'] for item in response['data']] == [1]
+    assert response['meta']['exposure_enabled'] is False
+    assert buyer.post(endpoint, {'item_ids': [1]}).status_code == 403
+    app.config['RECOMMENDATION_EXPOSURES'] = True
+    assert account('other').post(endpoint, {'item_ids': [1]}).status_code == 404
+    assert buyer.post(endpoint, {'item_ids': [999]}).status_code == 400
+    assert buyer.post(endpoint, {'item_ids': [1, 1]}).get_json()['data']['recorded'] == 1
+    assert buyer.post(endpoint, {'item_ids': [1]}).get_json()['data']['recorded'] == 0
+    with app.extensions['session_factory']() as db:
+        log = db.get(RecommendationLog, request_id)
+        assert [(row['item_id'], row['position']) for row in log.results] == [(1, 1)]
+        recorded = list(db.scalars(select(UserEvent).where(UserEvent.event_type == 'exposure')))
+        assert [event.item_id for event in recorded] == [1]
+
+
+def test_candidate_vectors_preserve_order_and_use_edited_text():
+    import numpy as np
+    from campus_market.recommendation.engine import document
+
+    products, events, stamp = corpus()
+    model = HybridRecommender().fit(products, events, stamp)
+    edited = {**products[0], 'title': '羽毛球拍', 'description': '羽毛球双拍'}
+    new = {**products[2], 'id': 999, 'title': '程序设计练习'}
+    candidates = [products[3], edited, products[5], new]
+    baseline = model.vectorizer.transform([document(item) for item in candidates])
+    np.testing.assert_allclose(model.candidate_vectors(candidates).toarray(), baseline.toarray())

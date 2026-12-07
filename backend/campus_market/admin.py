@@ -1,12 +1,12 @@
-from datetime import timedelta
 from flask import Blueprint, g, request
-from sqlalchemy import select, func, delete
+from sqlalchemy import select, func, delete, or_
 from .models import (User, Item, Order, Report, Announcement, AdminLog, AuthSession,
-                     Category, Campus, now)
+                     Category, ItemLog, RETAIL_REFERENCE_STATUS, now)
 from .common import (require_user, body, text, ApiError, get_or_404, paginate,
-                     iso, log_item, notify)
+                     integer, iso, log_item, notify)
 from .auth import public_user
-from .catalog import item_dict
+from .catalog import item_dict, available_statement
+from .statistics import completed_order_period
 from .trade import order_dict, lock_order, release, add_log
 
 bp = Blueprint('admin', __name__)
@@ -19,7 +19,17 @@ def audit(action, identifier, reason):
 @bp.get('/admin/users')
 @require_user(admin=True)
 def users():
-    rows, page = paginate(select(User).order_by(User.id.desc()))
+    stmt = select(User)
+    if request.args.get('number'):
+        stmt = stmt.where(User.id == integer(request.args['number'], '账号编号'))
+    search = request.args.get('q', '').strip()[:100]
+    status = request.args.get('status')
+    if search:
+        stmt = stmt.where(or_(User.username.contains(search.lower(), autoescape=True),
+                              User.nickname.contains(search, autoescape=True)))
+    if status:
+        stmt = stmt.where(User.status == status)
+    rows, page = paginate(stmt.order_by(User.id.desc()))
     return {'data': [public_user(x) for x in rows], 'pagination': page}
 
 
@@ -53,10 +63,26 @@ def user_status(identifier):
 @require_user(admin=True)
 def admin_items():
     stmt = select(Item)
+    if request.args.get('number'):
+        stmt = stmt.where(Item.id == integer(request.args['number'], '商品编号'))
     if request.args.get('audit_status'):
         stmt = stmt.where(Item.audit_status == request.args['audit_status'])
-    rows, page = paginate(stmt.order_by(Item.created_at.desc()))
+    search = request.args.get('q', '').strip()[:100]
+    if search:
+        stmt = stmt.where(Item.title.contains(search, autoescape=True))
+    rows, page = paginate(stmt.order_by(Item.created_at.desc(), Item.id.desc()))
     return {'data': [item_dict(x, detail=True) for x in rows], 'pagination': page}
+
+
+@bp.get('/admin/items/<int:identifier>/history')
+@require_user(admin=True)
+def item_history(identifier):
+    get_or_404(Item, identifier)
+    rows, page = paginate(select(ItemLog).where(ItemLog.item_id == identifier)
+                          .order_by(ItemLog.created_at.desc(), ItemLog.id.desc()))
+    return {'data': [{'audit_status': row.audit_status, 'trade_status': row.trade_status,
+                      'reason': row.reason, 'created_at': iso(row.created_at)}
+                     for row in rows], 'pagination': page}
 
 
 @bp.post('/admin/items/<int:identifier>/review')
@@ -90,7 +116,9 @@ def orders():
     stmt = select(Order)
     if request.args.get('status'):
         stmt = stmt.where(Order.status == request.args['status'])
-    rows, page = paginate(stmt.order_by(Order.created_at.desc()))
+    if request.args.get('number'):
+        stmt = stmt.where(Order.id == integer(request.args['number'], '订单编号'))
+    rows, page = paginate(stmt.order_by(Order.created_at.desc(), Order.id.desc()))
     return {'data': [order_dict(x) for x in rows], 'pagination': page}
 
 
@@ -125,8 +153,21 @@ def resolve_order(identifier):
 @bp.get('/admin/reports')
 @require_user(admin=True)
 def reports():
-    rows, page = paginate(select(Report).order_by(Report.created_at.desc()))
+    stmt = select(Report)
+    status = request.args.get('status')
+    if status == 'unresolved':
+        stmt = stmt.where(Report.status.in_(('open', 'processing')))
+    elif status:
+        stmt = stmt.where(Report.status == status)
+    rows, page = paginate(stmt.order_by(Report.created_at.desc(), Report.id.desc()))
+    targets = {}
+    for kind, model, label in (('item', Item, Item.title), ('order', Order, Order.title_snapshot),
+                               ('user', User, User.nickname)):
+        ids = {row.target_id for row in rows if row.target_type == kind}
+        if ids:
+            targets[kind] = dict(g.db.execute(select(model.id, label).where(model.id.in_(ids))).all())
     return {'data': [dict(id=x.id, target_type=x.target_type, target_id=x.target_id, reason=x.reason,
+        target_summary=targets.get(x.target_type, {}).get(x.target_id),
         status=x.status, result=x.result, created_at=iso(x.created_at)) for x in rows], 'pagination': page}
 
 
@@ -184,24 +225,35 @@ def change_announcement(identifier):
 def statistics():
     def count(model, *filters):
         return g.db.scalar(select(func.count()).select_from(model).where(*filters))
+    days = integer(request.args.get('days', '30'), '统计天数', maximum=30)
+    available = available_statement().with_only_columns(Item.id, Item.category_id).subquery()
+    available_items = g.db.scalar(select(func.count()).select_from(available))
     amount = g.db.scalar(select(func.coalesce(func.sum(Order.amount), 0)).where(Order.status == 'completed'))
-    since = now()-timedelta(days=30)
-    trend = g.db.execute(select(func.date(Order.completed_at), func.count(), func.sum(Order.amount)).where(
-        Order.status == 'completed', Order.completed_at >= since).group_by(func.date(Order.completed_at))).all()
-    categories = g.db.execute(select(Category.name, func.count(Item.id)).outerjoin(Item).group_by(Category.id, Category.name)).all()
+    categories = g.db.execute(select(Category.name, func.count(Item.id)).outerjoin(Item)
+                             .group_by(Category.id, Category.name).order_by(Category.id)).all()
+    available_categories = g.db.execute(select(Category.name, func.count(available.c.id))
+                                      .outerjoin(available, available.c.category_id == Category.id)
+                                      .group_by(Category.id, Category.name).order_by(Category.id)).all()
     return {'data': dict(users=count(User, User.role == 'student'), items=count(Item),
         pending_items=count(Item, Item.audit_status == 'pending'), orders=count(Order),
+        available_items=available_items, reference_items=count(Item, Item.trade_status == RETAIL_REFERENCE_STATUS),
         completed_orders=count(Order, Order.status == 'completed'),
         open_reports=count(Report, Report.status.in_(('open', 'processing'))),
         disputed_orders=count(Order, Order.status == 'disputed'), completed_amount=str(amount),
-        amount_note='已完成订单登记金额，不代表平台收款',
-        trend=[dict(date=str(d), count=c, amount=str(a)) for d, c, a in trend],
-        categories=[dict(name=n, count=c) for n, c in categories])}
+        amount_note='成交金额按已完成订单的登记金额汇总',
+        categories=[dict(name=n, count=c) for n, c in categories],
+        available_categories=[dict(name=n, count=c) for n, c in available_categories],
+        **completed_order_period(g.db, days))}
 
 
 @bp.get('/admin/logs')
 @require_user(admin=True)
 def logs():
-    rows, page = paginate(select(AdminLog).order_by(AdminLog.id.desc()))
+    stmt = select(AdminLog)
+    if request.args.get('action'):
+        stmt = stmt.where(AdminLog.action == request.args['action'])
+    if request.args.get('target_id'):
+        stmt = stmt.where(AdminLog.target_id == integer(request.args['target_id']))
+    rows, page = paginate(stmt.order_by(AdminLog.id.desc()))
     return {'data': [dict(id=x.id, action=x.action, target_id=x.target_id, reason=x.reason,
         created_at=iso(x.created_at)) for x in rows], 'pagination': page}

@@ -1,0 +1,59 @@
+[
+  {
+    "browser": "edge",
+    "version": "158.0.4370.61",
+    "order": "/orders/1",
+    "admin_sections": [
+      "users",
+      "items",
+      "orders",
+      "reports",
+      "announcements",
+      "statistics"
+    ],
+    "completed_amount_delta": "36.00",
+    "completed_orders_delta": 1,
+    "report_resolved": true,
+    "mobile_width_px": 390,
+    "mobile_first_price_bottom_px": 680,
+    "status": "passed"
+  },
+  {
+    "browser": "chrome-for-testing",
+    "version": "151.0.7922.34",
+    "order": "/orders/2",
+    "admin_sections": [
+      "users",
+      "items",
+      "orders",
+      "reports",
+      "announcements",
+      "statistics"
+    ],
+    "completed_amount_delta": "36.00",
+    "completed_orders_delta": 1,
+    "report_resolved": true,
+    "mobile_width_px": 390,
+    "mobile_first_price_bottom_px": 680,
+    "status": "passed"
+  },
+  {
+    "browser": "firefox",
+    "version": "153.0",
+    "order": "/orders/3",
+    "admin_sections": [
+      "users",
+      "items",
+      "orders",
+      "reports",
+      "announcements",
+      "statistics"
+    ],
+    "completed_amount_delta": "36.00",
+    "completed_orders_delta": 1,
+    "report_resolved": true,
+    "mobile_width_px": 390,
+    "mobile_first_price_bottom_px": 680,
+    "status": "passed"
+  }
+]

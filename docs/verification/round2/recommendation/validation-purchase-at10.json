@@ -1,0 +1,146 @@
+{
+  "data_kind": "synthetic",
+  "training_cutoff": "2026-11-10T00:00:00Z",
+  "k": 10,
+  "protocol": {
+    "label": "purchase",
+    "start": "2026-11-11T00:00:00Z",
+    "end": "2026-11-17T00:00:00Z",
+    "horizon_hours": 48,
+    "candidate_limit": 500,
+    "points": 48,
+    "with_positive": 24,
+    "positive_events": 24,
+    "eligible_positives": 24,
+    "retained_positives": 24
+  },
+  "users": 24,
+  "warning": "模拟数据仅验证实验代码，不能证明真实用户收益",
+  "results": {
+    "popular": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "ndcg": 0.0,
+      "fill_rate": 1.0,
+      "coverage": 0.092593,
+      "queries": 24,
+      "by_history": {
+        "cold": {
+          "queries": 9,
+          "ndcg": 0.0,
+          "recall": 0.0
+        },
+        "sparse": {
+          "queries": 9,
+          "ndcg": 0.0,
+          "recall": 0.0
+        },
+        "active": {
+          "queries": 6,
+          "ndcg": 0.0,
+          "recall": 0.0
+        }
+      }
+    },
+    "content": {
+      "precision": 0.0875,
+      "recall": 0.875,
+      "ndcg": 0.422895,
+      "fill_rate": 1.0,
+      "coverage": 0.490741,
+      "queries": 24,
+      "by_history": {
+        "cold": {
+          "queries": 9,
+          "ndcg": 0.339529,
+          "recall": 1.0
+        },
+        "sparse": {
+          "queries": 9,
+          "ndcg": 0.594519,
+          "recall": 0.777778
+        },
+        "active": {
+          "queries": 6,
+          "ndcg": 0.29051,
+          "recall": 0.833333
+        }
+      }
+    },
+    "cf": {
+      "precision": 0.0375,
+      "recall": 0.375,
+      "ndcg": 0.202338,
+      "fill_rate": 1.0,
+      "coverage": 0.425926,
+      "queries": 24,
+      "by_history": {
+        "cold": {
+          "queries": 9,
+          "ndcg": 0.0,
+          "recall": 0.0
+        },
+        "sparse": {
+          "queries": 9,
+          "ndcg": 0.345896,
+          "recall": 0.666667
+        },
+        "active": {
+          "queries": 6,
+          "ndcg": 0.29051,
+          "recall": 0.5
+        }
+      }
+    },
+    "hybrid": {
+      "precision": 0.083333,
+      "recall": 0.833333,
+      "ndcg": 0.418952,
+      "fill_rate": 1.0,
+      "coverage": 0.37963,
+      "queries": 24,
+      "by_history": {
+        "cold": {
+          "queries": 9,
+          "ndcg": 0.331238,
+          "recall": 0.888889
+        },
+        "sparse": {
+          "queries": 9,
+          "ndcg": 0.592295,
+          "recall": 1.0
+        },
+        "active": {
+          "queries": 6,
+          "ndcg": 0.29051,
+          "recall": 0.5
+        }
+      }
+    },
+    "hybrid_confidence": {
+      "precision": 0.083333,
+      "recall": 0.833333,
+      "ndcg": 0.418952,
+      "fill_rate": 1.0,
+      "coverage": 0.37963,
+      "queries": 24,
+      "by_history": {
+        "cold": {
+          "queries": 9,
+          "ndcg": 0.331238,
+          "recall": 0.888889
+        },
+        "sparse": {
+          "queries": 9,
+          "ndcg": 0.592295,
+          "recall": 1.0
+        },
+        "active": {
+          "queries": 6,
+          "ndcg": 0.29051,
+          "recall": 0.5
+        }
+      }
+    }
+  }
+}

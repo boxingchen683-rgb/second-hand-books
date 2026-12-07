@@ -5,28 +5,56 @@ import * as account from './account.js';
 import {admin,records} from './admin.js';
 
 let generation=0;
+let disposePage;
+let activeHash;
+let blockLeaving;
+let pageRequests;
+const savedScroll = new Map();
 async function render(){
+  const hash = location.hash || '#/';
+  if (hash !== activeHash && blockLeaving && !blockLeaving()) {
+    history.replaceState(null, '', activeHash);
+    return;
+  }
+  if (activeHash) savedScroll.set(activeHash, window.scrollY);
   const current=++generation;
+  pageRequests?.abort();
+  pageRequests = new AbortController();
+  const {signal} = pageRequests;
+  disposePage?.();
+  disposePage=undefined;
+  blockLeaving=undefined;
+  activeHash=hash;
   document.querySelector('#app').innerHTML='<div class="loading-state">正在加载…</div>';
   const [path,query='']=(location.hash.slice(1)||'/').split('?');
   const parts=path.split('/').filter(Boolean),params=new URLSearchParams(query);
   try{
     let result;
-    if(!parts.length)result=await market.home();
-    else if(parts[0]==='items')result=parts[1]?await market.detail(parts[1]):await market.listing(params);
-    else if(parts[0]==='publish')result=await market.publish(parts[1]);
-    else if(parts[0]==='selling')result=await market.selling(params);
-    else if(parts[0]==='favorites')result=await market.favorites(params);
-    else if(parts[0]==='login'||parts[0]==='register')result=await account.login(parts[0]==='register');
+    if(!parts.length)result=await market.home(signal);
+    else if(parts[0]==='items')result=parts[1]?await market.detail(parts[1],signal):await market.listing(params,signal);
+    else if(parts[0]==='publish')result=await market.publish(parts[1],signal);
+    else if(parts[0]==='selling')result=await market.selling(params,signal);
+    else if(parts[0]==='favorites')result=await market.favorites(params,signal);
+    else if(parts[0]==='login'||parts[0]==='register')result=await account.login(parts[0]==='register',params);
     else if(parts[0]==='profile')result=await account.profile();
-    else if(parts[0]==='orders')result=parts[1]?await account.orderDetail(parts[1]):await account.orders(params);
-    else if(parts[0]==='messages')result=await account.messages(parts[1],params);
-    else if(parts[0]==='notifications')result=await account.notifications(params);
-    else if(parts[0]==='admin')result=await admin(parts[1],params);
+    else if(parts[0]==='orders')result=parts[1]?await account.orderDetail(parts[1],params,signal):await account.orders(params,signal);
+    else if(parts[0]==='messages')result=await account.messages(parts[1],params,signal);
+    else if(parts[0]==='notifications')result=await account.notifications(params,signal);
+    else if(parts[0]==='admin')result=await admin(parts[1],params,signal);
     else result={html:empty('页面不存在','试着从首页重新出发。','#/','返回首页')};
-    if(current!==generation)return;
+    if(current!==generation || (location.hash || '#/') !== hash)return;
     document.querySelector('#app').innerHTML=result.html;
-    result.mount?.();header();window.scrollTo(0,0);
+    const cleanup=result.mount?.({replaceHash(next){
+      if (current!==generation || location.hash!==activeHash) return;
+      history.replaceState(null,'',next);
+      activeHash=next;
+    }});
+    disposePage=typeof cleanup==='function'?cleanup:undefined;
+    blockLeaving=result.canLeave;
+    header();
+    const returning = state.returnView?.destination === hash ? state.returnView : null;
+    if (returning) state.returnView = null;
+    window.scrollTo(0, returning?.scroll ?? savedScroll.get(hash) ?? 0);
   }catch(error){
     if(current!==generation)return;
     document.querySelector('#app').innerHTML=`<div class="page-container">${empty('暂时无法打开这个页面',error.message,null)}<div class="text-center mb-5"><button class="btn btn-primary" data-action="refresh">重新加载</button> <a class="btn btn-light" href="#/">返回首页</a></div></div>`;
@@ -34,6 +62,33 @@ async function render(){
 }
 
 const reasonField=label=>`<label class="form-label" for="action-reason">${h(label)}</label><textarea id="action-reason" name="reason" class="form-control" required minlength="3" maxlength="500" rows="3"></textarea>`;
+function favoriteButtons(id) {
+  return [...document.querySelectorAll('[data-action="favorite"]')].filter(button => button.dataset.id === id);
+}
+
+async function toggleFavorite(button, id) {
+  if (button.disabled) return;
+  const save = button.dataset.saved !== 'true';
+  const focused = favoriteButtons(id);
+  focused.forEach(control => { control.disabled = true; });
+  try {
+    await api('/favorites/'+id,{method:save?'PUT':'DELETE'});
+    for (const control of favoriteButtons(id)) {
+      control.dataset.saved = String(save);
+      control.setAttribute('aria-pressed', save);
+      if (control.classList.contains('favorite-button')) {
+        control.setAttribute('aria-label', save ? '取消收藏' : '收藏商品');
+        control.classList.toggle('saved', save);
+      }
+      else if (control.hasAttribute('data-favorite-label')) control.textContent = save ? '已收藏' : '收藏';
+    }
+    toast(save?'已加入收藏':'已取消收藏');
+    if (!save && location.hash.startsWith('#/favorites')) await render();
+  } finally {
+    focused.forEach(control => { control.disabled = false; });
+  }
+}
+
 function simpleOrderAction(id,action,title,description){
   openDialog(title,description,async data=>{const result=await api(`/orders/${id}/${action}`,{method:'POST',data});toast(result.message||'订单状态已更新');await render();});
 }
@@ -43,18 +98,32 @@ document.addEventListener('click',async event=>{
   const {action,id}=button.dataset;
   try{
     if(action==='refresh'){await session();state.meta=(await api('/meta')).data;await render();return;}
-    if(action==='image'){document.querySelector('#detail-main-image').src=button.dataset.src;return;}
+    if(action==='image'){
+      document.querySelector('#detail-main-image').src=button.dataset.src;
+      for (const thumbnail of button.parentElement.querySelectorAll('button')) {
+        thumbnail.setAttribute('aria-pressed', thumbnail === button);
+      }
+      return;
+    }
     if(!needLogin())return;
     if(action==='favorite'){
-      await api('/favorites/'+id,{method:button.dataset.saved==='true'?'DELETE':'PUT'});
-      toast(button.dataset.saved==='true'?'已取消收藏':'已加入收藏');await render();
+      await toggleFavorite(button,id);
     }else if(action==='conversation'){
       const r=await api('/conversations',{method:'POST',data:{item_id:Number(id)}});location.hash='#/messages/'+r.data.id;
     }else if(action==='order'){
       const key=crypto.randomUUID();
       openDialog('预约校内面交',`<p class="form-help">提交后为你预留该物品，等待卖家接受。此操作不会发起在线付款。</p><label for="meetup-time" class="form-label">约定面交时间</label><input id="meetup-time" type="datetime-local" name="meetup_at" class="form-control mb-3" required><label for="meetup-place" class="form-label">校内公共地点</label><input id="meetup-place" name="meetup_location" class="form-control" minlength="2" maxlength="120" value="${h(button.dataset.location)}" required>`,async data=>{
         data.meetup_at=new Date(data.meetup_at).toISOString();data.item_id=Number(id);
-        const r=await api('/orders',{method:'POST',data,headers:{'Idempotency-Key':key}});location.hash='#/orders/'+r.data.id;toast('预约已提交，等待卖家接受');
+        try {
+          const r=await api('/orders',{method:'POST',data,headers:{'Idempotency-Key':key}});
+          location.hash='#/orders/'+r.data.id;
+          toast('预约已提交，等待卖家接受');
+        } catch (error) {
+          if (error.status !== 409) throw error;
+          document.querySelector('#action-dialog').close();
+          await render();
+          toast(error.message);
+        }
       });
     }else if(action==='report'){
       openDialog('举报商品',reasonField('请具体说明问题，便于管理员核实'),async data=>{await api('/reports',{method:'POST',data:{target_type:'item',target_id:Number(id),reason:data.reason}});toast('举报已提交');});
@@ -87,7 +156,17 @@ document.addEventListener('click',async event=>{
     }else if(action==='admin-resolve'){
       openDialog('处理订单争议','<label class="form-label" for="resolve-decision">处理方式</label><select id="resolve-decision" name="decision" class="form-select mb-3"><option value="resume">恢复双方确认</option><option value="cancelled">取消订单</option></select>'+reasonField('核实过程与处理依据')+'<label class="form-label mt-3" for="resolve-time">重新约定的面交时间</label><input id="resolve-time" name="meetup_at" type="datetime-local" class="form-control"><p class="form-help">原面交时间已过时，恢复订单须填写新的未来面交时间。交接确认截止为新时间后 2 小时。</p><label class="form-help mt-3"><input name="handover_resolved" type="checkbox"> 我已核实物品没有交接，或已退还卖家（取消订单必选）</label>',async data=>{data.handover_resolved=!!data.handover_resolved;if(data.meetup_at)data.meetup_at=new Date(data.meetup_at).toISOString();await api(`/admin/orders/${id}/resolve`,{method:'POST',data});await render();toast('争议处理已记录');});
     }else if(action==='admin-announcement'){
-      const row=records.get(Number(id));openDialog(row?'编辑公告':'发布公告',`<label class="form-label" for="notice-title">标题</label><input id="notice-title" name="title" class="form-control mb-3" value="${h(row?.title)}" required minlength="2" maxlength="100"><label class="form-label" for="notice-content">公告内容</label><textarea id="notice-content" name="content" class="form-control" rows="5" required minlength="5" maxlength="5000">${h(row?.content)}</textarea>`,async data=>{await api('/admin/announcements'+(row?'/'+id:''),{method:row?'PATCH':'POST',data});await render();toast('公告已保存');});
+      const row=records.get(Number(id));
+      openDialog(row?'编辑公告':'发布公告',`<label class="form-label" for="notice-title">标题</label><input id="notice-title" name="title" class="form-control mb-3" value="${h(row?.title)}" required minlength="2" maxlength="100">
+        <label class="form-label" for="notice-content">公告内容</label><textarea id="notice-content" name="content" class="form-control" rows="5" required minlength="5" maxlength="5000">${h(row?.content)}</textarea>
+        <details class="announcement-preview"><summary>预览公告</summary><strong id="preview-notice-title"></strong><div id="preview-notice-content" class="description"></div></details>`,
+        async data=>{await api('/admin/announcements'+(row?'/'+id:''),{method:row?'PATCH':'POST',data});await render();toast('公告已保存');});
+      const preview=()=>{
+        document.querySelector('#preview-notice-title').textContent=document.querySelector('#notice-title').value;
+        document.querySelector('#preview-notice-content').textContent=document.querySelector('#notice-content').value;
+      };
+      document.querySelector('#dialog-form').addEventListener('input',preview);
+      preview();
     }else if(action==='admin-announcement-toggle'){
       await api('/admin/announcements/'+id,{method:'PATCH',data:{published:button.dataset.published==='true'}});await render();toast('公告状态已更新');
     }

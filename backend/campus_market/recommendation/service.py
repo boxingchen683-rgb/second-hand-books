@@ -6,7 +6,7 @@ from threading import Lock
 import joblib
 from sqlalchemy import select
 from .engine import HybridRecommender
-from ..models import Item, UserEvent, now
+from ..models import Item, UserEvent, RETAIL_REFERENCE_STATUS, now
 
 _models, _lock = {}, Lock()
 
@@ -15,17 +15,20 @@ def item_record(item):
     return {key: getattr(item, key) for key in ('id', 'seller_id', 'title', 'description', 'category_id', 'created_at')}
 
 
-def event_records(db, before=None):
-    stmt = select(UserEvent)
+def event_records(db, before=None, *, user_id=None):
+    stmt = select(UserEvent.user_id, UserEvent.item_id, UserEvent.event_type, UserEvent.event_key, UserEvent.created_at)
     if before:
         stmt = stmt.where(UserEvent.created_at < before)
-    return [{key: getattr(e, key) for key in ('user_id', 'item_id', 'event_type', 'event_key', 'created_at')}
-        for e in db.scalars(stmt.order_by(UserEvent.created_at, UserEvent.id))]
+    if user_id is not None:
+        stmt = stmt.where(UserEvent.user_id == user_id)
+    return [dict(row) for row in db.execute(stmt.order_by(UserEvent.created_at, UserEvent.id)).mappings()]
 
 
 def train(db, folder):
     cutoff = now()
-    items = db.scalars(select(Item).where(Item.audit_status == 'approved', Item.created_at < cutoff).order_by(Item.id)).all()
+    items = db.scalars(select(Item).where(
+        Item.audit_status == 'approved', Item.trade_status != RETAIL_REFERENCE_STATUS,
+        Item.created_at < cutoff).order_by(Item.id)).all()
     model = HybridRecommender().fit([item_record(x) for x in items], event_records(db, cutoff), cutoff)
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)

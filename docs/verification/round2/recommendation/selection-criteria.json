@@ -1,0 +1,6 @@
+{
+  "favorite_ndcg_at_5": "strict improvement on validation, then confirmation on independent test",
+  "purchase_ndcg_and_recall_at_5_10": "no decline",
+  "favorite_recall_at_10": "no decline",
+  "coverage": "no reduction greater than 0.02"
+}

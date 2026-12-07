@@ -20,6 +20,7 @@ def configuration():
         UPLOAD_DIR=ROOT/'instance'/'uploads', MODEL_DIR=ROOT/'instance'/'models',
         SESSION_HOURS=int(os.getenv('SESSION_HOURS', 24)),
         ORDER_EXPIRY_HOURS=int(os.getenv('ORDER_EXPIRY_HOURS', 24)),
+        RECOMMENDATION_EXPOSURES=os.getenv('RECOMMENDATION_EXPOSURES', 'false').lower() == 'true',
         COOKIE_SECURE=os.getenv('COOKIE_SECURE', 'false').lower() == 'true',
         ALLOWED_ORIGINS={f'http://{host}:{os.getenv("FRONTEND_PORT", "5173")}'
             for host in ('127.0.0.1', 'localhost')},

@@ -25,18 +25,30 @@ def test_expiration_releases_and_preserves_status(app,account,order_data):
 
 
 def test_concurrent_claim_exactly_one_order(app,account,order_data):
-    buyer,other=account('buyer'),account('other');barrier=Barrier(2)
-    def buy(user,key):
-        barrier.wait()
-        return user.post('/orders',order_data,headers={'Idempotency-Key':key}).status_code
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        a=pool.submit(buy,buyer,'parallel-buy-0001');b=pool.submit(buy,other,'parallel-buy-0002')
-        statuses=[a.result(),b.result()]
-    assert statuses.count(201)==1 and all(x in (201,409,503) for x in statuses)
-    with app.extensions['session_factory']() as db:
-        assert db.scalar(select(func.count()).select_from(Order))==1
-        item=db.get(Item,1)
-        assert item.trade_status=='reserved' and item.active_order_id is not None
+    buyer, other = account('buyer'), account('other')
+    mysql = app.extensions['engine'].dialect.name == 'mysql'
+    rounds = 10 if mysql else 1
+    for identifier in range(1, rounds + 1):
+        if identifier > 1:
+            with app.extensions['session_factory']() as db:
+                db.add(Item(id=identifier, seller_id=2, category_id=1, campus_id=1, title='并发测试教材',
+                            description='仅用于重复预约测试的构造教材。', price=25, condition='轻微使用',
+                            meetup_location='图书馆门口', audit_status='approved'))
+                db.commit()
+        barrier = Barrier(2)
+        def buy(user, key):
+            barrier.wait(timeout=5)
+            return user.post('/orders', {**order_data, 'item_id': identifier},
+                             headers={'Idempotency-Key': key}).status_code
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            first = pool.submit(buy, buyer, f'parallel-buy-first-{identifier}')
+            second = pool.submit(buy, other, f'parallel-buy-second-{identifier}')
+            statuses = sorted((first.result(), second.result()))
+        assert statuses in ([[201, 409]] if mysql else [[201, 409], [201, 503]])
+        with app.extensions['session_factory']() as db:
+            count = db.scalar(select(func.count()).select_from(Order).where(Order.item_id == identifier))
+            item = db.get(Item, identifier)
+            assert count == 1 and item.trade_status == 'reserved' and item.active_order_id is not None
 
 
 def test_image_content_validation_and_owner_access(account):

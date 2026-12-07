@@ -3,8 +3,25 @@ export const h = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&a
 export const date = value => value ? new Date(value).toLocaleString('zh-CN', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false }) : '—';
 export const labels = {draft:'草稿',pending:'待处理',approved:'审核通过',rejected:'审核驳回',blocked:'违规屏蔽',
   available:'在售',reserved:'已预留',sold:'已售出',off_shelf:'已下架',meetup:'待面交确认',disputed:'争议处理中',
-  completed:'交易完成',cancelled:'已取消',expired:'已超时',active:'正常',disabled:'已停用',open:'待受理',processing:'处理中',resolved:'已解决',dismissed:'已驳回'};
+  completed:'交易完成',cancelled:'已取消',expired:'已超时',active:'正常',disabled:'已停用',open:'待受理',processing:'处理中',resolved:'已解决',dismissed:'已驳回',
+  reference:'零售参考'};
 export const badge = status => `<span class="status-badge status-${h(status)}">${h(labels[status] || status)}</span>`;
+export function listingStatus(item) {
+  if (item.audit_status === 'pending') return ['pending', '待审核'];
+  if (item.audit_status && item.audit_status !== 'approved') {
+    return [item.audit_status, labels[item.audit_status] || item.audit_status];
+  }
+  return [item.trade_status, labels[item.trade_status] || item.trade_status || '待更新'];
+}
+export function listingBadge(item) {
+  const [status, label] = listingStatus(item);
+  return `<span class="status-badge status-${h(status)}">${h(label)}</span>`;
+}
+export function specificationRows(specs) {
+  return [
+    ['版次', specs?.edition], ['ISBN', specs?.isbns?.join('、')], ['型号', specs?.model],
+  ].filter(([, value]) => value).map(([name, value]) => `<dt>${name}</dt><dd>${h(value)}</dd>`).join('');
+}
 export const icons = {
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>',
   arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>',
@@ -29,11 +46,16 @@ export const options = (rows, selected, placeholder='请选择') => `<option val
 export function illustration(category) { return `/assets/product-${((Number(category)||1)-1)%6+1}.svg`; }
 export function card(item) {
   if (item.unavailable) return `<article class="product-card"><div class="product-visual unavailable-visual">已失效</div><div class="product-body"><h3>该商品已失效</h3><button class="text-button" data-action="favorite" data-id="${item.id}" data-saved="true">取消收藏</button></div></article>`;
+  const reference = item.retail_reference;
+  const demo = Boolean(item.demo_source);
   const image = item.images?.[0]?.url || illustration(item.category_id);
-  return `<article class="product-card"><a class="product-visual category-${item.category_id}" href="#/items/${item.id}"><img src="${h(image)}" alt="${h(item.title)}" loading="lazy"><span class="condition-label">${h(item.condition)}</span></a>
-    <button class="favorite-button ${item.is_favorite?'saved':''}" data-action="favorite" data-id="${item.id}" data-saved="${!!item.is_favorite}" aria-label="${item.is_favorite?'取消收藏':'收藏商品'}">${icons.heart}</button>
-    <div class="product-body"><div class="product-meta">${h(item.category)}<span>${h(item.campus)}</span></div><a class="product-title" href="#/items/${item.id}">${h(item.title)}</a>
-    <div class="product-bottom"><span class="price"><small>¥</small>${h(item.price)}</span><span class="seller-mini">${h(item.seller?.nickname)}</span></div>
+  const photoClass = reference ? ' retail-photo' : item.images?.[0]?.credit ? ' demo-photo' : '';
+  const condition = demo ? `演示 · ${item.condition}` : item.condition;
+  const priceLabel = reference ? '参考 ¥' : demo ? '演示 ¥' : '¥';
+  return `<article class="product-card"><a class="product-visual category-${item.category_id}${photoClass}" href="#/items/${item.id}"><img src="${h(image)}" alt="${h(item.title)}" loading="lazy"><span class="condition-label">${h(condition)}</span></a>
+    <button class="favorite-button ${item.is_favorite?'saved':''}" data-action="favorite" data-id="${item.id}" data-saved="${!!item.is_favorite}" aria-pressed="${!!item.is_favorite}" aria-label="${item.is_favorite?'取消收藏':'收藏商品'}">${icons.heart}</button>
+    <div class="product-body"><div class="product-meta">${h(item.category)}<span>${h(reference?.source_name || item.campus)}</span></div><a class="product-title" title="${h(item.title)}" href="#/items/${item.id}">${h(item.title)}</a>
+    <div class="product-bottom"><span class="price"><small>${priceLabel}</small>${h(item.price)}</span>${item.trade_status?`<span class="seller-mini">${h(listingStatus(item)[1])}</span>`:''}</div>
     ${item.reason?`<div class="recommendation-reason">✧ ${h(item.reason)}</div>`:''}</div></article>`;
 }
 export function pager(info, hash) {
@@ -59,7 +81,7 @@ export function formHandler(id, submit) {
   form.addEventListener('submit',async e=>{
     e.preventDefault();const button=form.querySelector('[type=submit]');button.disabled=true;
     const error=form.querySelector('.form-error'); if(error) error.textContent='';
-    try {await submit(Object.fromEntries(new FormData(form)),form);}
+    try {await submit(Object.fromEntries(new FormData(form)),form,e.submitter);}
     catch(err) {if(error) error.textContent=err.message; else toast(err.message);}
     finally {button.disabled=false;}
   });

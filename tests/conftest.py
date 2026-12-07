@@ -1,5 +1,10 @@
 from datetime import timedelta
+import os
+from pathlib import Path
+from uuid import uuid4
+
 import pytest
+from sqlalchemy import create_engine, make_url, text
 from werkzeug.security import generate_password_hash
 from campus_market.app import create_app
 from campus_market.models import Base, User, Category, Campus, Item
@@ -7,7 +12,24 @@ from campus_market.models import Base, User, Category, Campus, Item
 
 @pytest.fixture
 def app(tmp_path):
-    app = create_app({'TESTING': True, 'DATABASE_URL': f'sqlite:///{tmp_path}/test.db',
+    database = f'sqlite:///{tmp_path}/test.db'
+    if os.getenv('CAMPUS_MYSQL_TEST_URL'):
+        server = make_url(os.environ['CAMPUS_MYSQL_TEST_URL'])
+        expected = Path(os.environ['CAMPUS_MYSQL_TEST_DATADIR']).resolve()
+        work = Path(__file__).resolve().parents[1] / 'work'
+        if server.host != '127.0.0.1' or not expected.is_relative_to(work):
+            raise RuntimeError('MySQL tests require the local verification instance.')
+        name = 'campus_candidate_' + uuid4().hex
+        admin = create_engine(server, hide_parameters=True)
+        try:
+            with admin.begin() as connection:
+                if Path(connection.scalar(text('SELECT @@datadir'))).resolve() != expected:
+                    raise RuntimeError('Unexpected MySQL data directory.')
+                connection.exec_driver_sql(f'CREATE DATABASE `{name}` CHARACTER SET utf8mb4')
+        finally:
+            admin.dispose()
+        database = server.set(database=name)
+    app = create_app({'TESTING': True, 'DATABASE_URL': database,
         'UPLOAD_DIR': tmp_path/'uploads', 'MODEL_DIR': tmp_path/'models'})
     Base.metadata.create_all(app.extensions['engine'])
     with app.extensions['session_factory']() as db:

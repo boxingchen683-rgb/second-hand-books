@@ -1,0 +1,121 @@
+{
+  "data_kind": "synthetic",
+  "training_cutoff": "2026-11-10T00:00:00Z",
+  "k": 5,
+  "protocol": {
+    "label": "favorite",
+    "start": "2026-11-19T00:00:00Z",
+    "end": "2026-11-26T00:00:00Z",
+    "horizon_hours": 48,
+    "candidate_limit": 500,
+    "points": 48,
+    "with_positive": 48,
+    "positive_events": 48,
+    "eligible_positives": 48,
+    "retained_positives": 48
+  },
+  "users": 48,
+  "warning": "模拟数据仅验证实验代码，不能证明真实用户收益",
+  "results": {
+    "popular": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "ndcg": 0.0,
+      "fill_rate": 1.0,
+      "coverage": 0.04902,
+      "queries": 48,
+      "by_history": {
+        "sparse": {
+          "queries": 33,
+          "ndcg": 0.0,
+          "recall": 0.0
+        },
+        "active": {
+          "queries": 15,
+          "ndcg": 0.0,
+          "recall": 0.0
+        }
+      }
+    },
+    "content": {
+      "precision": 0.025,
+      "recall": 0.125,
+      "ndcg": 0.052009,
+      "fill_rate": 1.0,
+      "coverage": 0.833333,
+      "queries": 48,
+      "by_history": {
+        "sparse": {
+          "queries": 33,
+          "ndcg": 0.063926,
+          "recall": 0.151515
+        },
+        "active": {
+          "queries": 15,
+          "ndcg": 0.02579,
+          "recall": 0.066667
+        }
+      }
+    },
+    "cf": {
+      "precision": 0.054167,
+      "recall": 0.270833,
+      "ndcg": 0.166173,
+      "fill_rate": 1.0,
+      "coverage": 0.696078,
+      "queries": 48,
+      "by_history": {
+        "sparse": {
+          "queries": 33,
+          "ndcg": 0.168839,
+          "recall": 0.272727
+        },
+        "active": {
+          "queries": 15,
+          "ndcg": 0.160309,
+          "recall": 0.266667
+        }
+      }
+    },
+    "hybrid": {
+      "precision": 0.041667,
+      "recall": 0.208333,
+      "ndcg": 0.110079,
+      "fill_rate": 1.0,
+      "coverage": 0.764706,
+      "queries": 48,
+      "by_history": {
+        "sparse": {
+          "queries": 33,
+          "ndcg": 0.104499,
+          "recall": 0.181818
+        },
+        "active": {
+          "queries": 15,
+          "ndcg": 0.122354,
+          "recall": 0.266667
+        }
+      }
+    },
+    "hybrid_confidence": {
+      "precision": 0.041667,
+      "recall": 0.208333,
+      "ndcg": 0.110079,
+      "fill_rate": 1.0,
+      "coverage": 0.764706,
+      "queries": 48,
+      "by_history": {
+        "sparse": {
+          "queries": 33,
+          "ndcg": 0.104499,
+          "recall": 0.181818
+        },
+        "active": {
+          "queries": 15,
+          "ndcg": 0.122354,
+          "recall": 0.266667
+        }
+      }
+    }
+  }
+}

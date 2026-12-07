@@ -1,38 +1,79 @@
 import secrets
+from collections import defaultdict
 from io import BytesIO
 from pathlib import Path
 from flask import Blueprint, g, request, current_app, send_from_directory
 from sqlalchemy import select, func
 from PIL import Image, ImageOps, UnidentifiedImageError
-from .models import Item, User, Category, Campus, ImageAsset, Favorite, Review, Setting, now
+from .models import Item, User, Category, Campus, ImageAsset, Favorite, Review, Setting, RETAIL_REFERENCE_STATUS, now
 from .common import (ApiError, body, text, money, integer, get_or_404,
-                     require_user, paginate, iso, log_item, record_event)
+                     require_user, paginate, pagination_params, iso, log_item, record_event)
+from .demo_products import product_for_photo
+from .product_specs import SPEC_KINDS, clean_specifications
+from .search import normal_text, search_page
 
 bp = Blueprint('catalog', __name__)
 CONDITIONS = {'全新', '几乎全新', '轻微使用', '明显使用'}
 
 
-def available_statement():
+def available_statement(*, include_references=False):
+    statuses = ('available', RETAIL_REFERENCE_STATUS) if include_references else ('available',)
     return select(Item).join(User, User.id == Item.seller_id).where(
-        Item.audit_status == 'approved', Item.trade_status == 'available', User.status == 'active')
+        Item.audit_status == 'approved', Item.trade_status.in_(statuses), User.status == 'active')
+
+
+def card_data(item, seller, category, campus, images, favorite):
+    image_links = []
+    demo_product = None
+    for image in images:
+        link = {'id': image.id, 'url': f'/api/v1/media/{image.storage_key}'}
+        photo_record = product_for_photo(image.storage_key)
+        if photo_record:
+            product, link['credit'] = photo_record
+            if product['title'] == item.title and product['description'] == item.description:
+                demo_product = product
+        image_links.append(link)
+    data = dict(id=item.id, title=item.title, price=str(item.price), condition=item.condition,
+        category_id=item.category_id, category=category, campus_id=item.campus_id, campus=campus,
+        seller={'id': seller.id, 'nickname': seller.nickname, 'status': seller.status},
+        images=image_links,
+        audit_status=item.audit_status, trade_status=item.trade_status,
+        created_at=iso(item.created_at), is_favorite=favorite, meetup_location=item.meetup_location,
+        specifications=item.specifications or {})
+    reference = current_app.config.get('RETAIL_REFERENCES', {}).get(item.id)
+    if reference:
+        data['retail_reference'] = reference
+    if demo_product:
+        data['demo_source'] = demo_product['source']
+    return data
+
+
+def item_cards(items):
+    if not items:
+        return []
+    ids = [item.id for item in items]
+    # Enrich one page at a time so query count does not grow with each card.
+    metadata = {identifier: (seller, category, campus) for identifier, seller, category, campus in
+                g.db.execute(select(Item.id, User, Category.name, Campus.name)
+                             .join(User, Item.seller_id == User.id)
+                             .join(Category, Item.category_id == Category.id)
+                             .join(Campus, Item.campus_id == Campus.id).where(Item.id.in_(ids)))}
+    images = defaultdict(list)
+    for image in g.db.scalars(select(ImageAsset).where(ImageAsset.item_id.in_(ids))
+                              .order_by(ImageAsset.item_id, ImageAsset.position, ImageAsset.id)):
+        images[image.item_id].append(image)
+    favorites = set(g.db.scalars(select(Favorite.item_id).where(
+        Favorite.user_id == g.user.id, Favorite.item_id.in_(ids)))) if g.user else set()
+    return [card_data(item, *metadata[item.id], images[item.id], item.id in favorites) for item in items]
 
 
 def item_dict(item, *, detail=False):
-    seller = g.db.get(User, item.seller_id)
-    category, campus = g.db.get(Category, item.category_id), g.db.get(Campus, item.campus_id)
-    images = g.db.scalars(select(ImageAsset).where(ImageAsset.item_id == item.id).order_by(ImageAsset.position)).all()
-    favorite = bool(g.user and g.db.scalar(select(Favorite.id).where(Favorite.user_id == g.user.id, Favorite.item_id == item.id)))
-    result = dict(id=item.id, title=item.title, price=str(item.price), condition=item.condition,
-        category_id=item.category_id, category=category.name, campus_id=item.campus_id, campus=campus.name,
-        seller={'id': seller.id, 'nickname': seller.nickname, 'status': seller.status},
-        images=[{'id': x.id, 'url': f'/api/v1/media/{x.storage_key}'} for x in images],
-        audit_status=item.audit_status, trade_status=item.trade_status,
-        created_at=iso(item.created_at), is_favorite=favorite, meetup_location=item.meetup_location)
+    result = item_cards([item])[0]
     if detail:
         result['description'] = item.description
         result['audit_reason'] = item.audit_reason if g.user and (g.user.id == item.seller_id or g.user.role == 'admin') else ''
         rating, count = g.db.execute(select(func.avg(Review.rating), func.count(Review.id)).where(
-            Review.reviewee_id == seller.id, Review.visible == True)).one()
+            Review.reviewee_id == item.seller_id, Review.visible == True)).one()
         result['seller'].update(rating=round(float(rating), 1) if rating else None, review_count=count)
     return result
 
@@ -46,7 +87,8 @@ def accessible(item):
 
 @bp.get('/meta')
 def meta():
-    return {'data': {'categories': [{'id': x.id, 'name': x.name} for x in g.db.scalars(select(Category))],
+    return {'data': {'categories': [{'id': x.id, 'name': x.name, 'spec_kind': SPEC_KINDS.get(x.name)}
+                                    for x in g.db.scalars(select(Category).order_by(Category.id))],
         'campuses': [{'id': x.id, 'name': x.name} for x in g.db.scalars(select(Campus))],
         'conditions': ['全新', '几乎全新', '轻微使用', '明显使用'],
         'demo': bool(g.db.get(Setting, 'data_mode') and g.db.get(Setting, 'data_mode').value == 'demo')}}
@@ -54,29 +96,38 @@ def meta():
 
 @bp.get('/items')
 def items():
-    stmt = available_statement()
+    kind = request.args.get('kind', 'all')
+    if kind not in ('all', 'trade', 'reference'):
+        raise ApiError('请选择有效的商品类型')
+    stmt = available_statement(include_references=kind != 'trade')
+    if kind == 'reference':
+        stmt = stmt.where(Item.trade_status == RETAIL_REFERENCE_STATUS)
     for key in ('category_id', 'campus_id'):
         if request.args.get(key):
             stmt = stmt.where(getattr(Item, key) == integer(request.args[key]))
     if request.args.get('condition'):
         stmt = stmt.where(Item.condition == request.args['condition'])
-    for key, comparison in [('min_price', 'min'), ('max_price', 'max')]:
-        if request.args.get(key):
-            value = money(request.args[key])
-            stmt = stmt.where(Item.price >= value if comparison == 'min' else Item.price <= value)
-    query = request.args.get('q', '').strip()[:100]
+    minimum = money(request.args['min_price']) if request.args.get('min_price') else None
+    maximum = money(request.args['max_price']) if request.args.get('max_price') else None
+    if minimum is not None and maximum is not None and minimum > maximum:
+        raise ApiError('最低价格不能高于最高价格')
+    if minimum is not None:
+        stmt = stmt.where(Item.price >= minimum)
+    if maximum is not None:
+        stmt = stmt.where(Item.price <= maximum)
+    query = normal_text(request.args.get('q', '')[:100])
     ordering = {'newest': Item.created_at.desc(), 'price_asc': Item.price.asc(), 'price_desc': Item.price.desc()}
-    sort = request.args.get('sort', 'newest')
+    sort = request.args.get('sort', 'relevance' if query else 'newest')
     if sort not in ordering and sort != 'relevance':
         raise ApiError('不支持的排序方式')
+    order_by = (ordering.get(sort, Item.created_at.desc()), Item.id.desc())
     if query:
-        # SQL is parameterized; wildcard characters in the user's text are escaped.
-        escaped = query.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
-        stmt = stmt.where(Item.title.like(f'%{escaped}%', escape='\\') | Item.description.like(f'%{escaped}%', escape='\\'))
-        if sort in ('newest', 'relevance'):
-            stmt = stmt.order_by(Item.title.like(f'%{escaped}%', escape='\\').desc())
-    rows, page = paginate(stmt.order_by(ordering.get(sort, Item.created_at.desc()), Item.id.desc()))
-    return {'data': [item_dict(x) for x in rows], 'pagination': page}
+        current_page, size = pagination_params()
+        rows, page = search_page(g.db, stmt, query, order_by, by_relevance=sort == 'relevance',
+                                 page=current_page, size=size)
+    else:
+        rows, page = paginate(stmt.order_by(*order_by))
+    return {'data': item_cards(rows), 'pagination': page}
 
 
 @bp.get('/items/<int:identifier>')
@@ -98,7 +149,10 @@ def fill_item(item, data):
     item.title = text(data, 'title', 2, 100)
     item.description = text(data, 'description', 10, 3000)
     item.price = money(data.get('price'))
-    item.category_id = get_or_404(Category, integer(data.get('category_id'))).id
+    category = get_or_404(Category, integer(data.get('category_id')))
+    if 'specifications' in data or category.id != item.category_id:
+        item.specifications = clean_specifications(data.get('specifications'), SPEC_KINDS.get(category.name))
+    item.category_id = category.id
     item.campus_id = get_or_404(Campus, integer(data.get('campus_id'))).id
     item.condition = text(data, 'condition', 1, 20)
     if item.condition not in CONDITIONS:

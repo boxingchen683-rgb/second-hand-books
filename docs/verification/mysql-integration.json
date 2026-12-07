@@ -1,0 +1,15 @@
+{
+  "mysql_version": "8.0.46",
+  "isolation": "REPEATABLE-READ",
+  "fresh_tables": 21,
+  "migration": "0003_activity_time_precision",
+  "legacy_notification_preserved": true,
+  "notification_capacity": 1200,
+  "legacy_activity_preserved": true,
+  "activity_time_decimals": 6,
+  "concurrent_claim_rounds": 10,
+  "concurrent_claim_statuses": [
+    201,
+    409
+  ]
+}

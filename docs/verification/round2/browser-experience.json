@@ -1,0 +1,17 @@
+{
+  "search_variants": 4,
+  "latest_tradable_items": 13,
+  "reference_records": 6,
+  "recommendation_failure_delay_ms": 3000,
+  "review_isolated_failure": true,
+  "navigation_ignores_stale_response": true,
+  "safe_login_return": true,
+  "favorites_scroll_before": 1092,
+  "favorites_scroll_after": 1092,
+  "repeated_favorite_requests": 1,
+  "session_expiry_returns_to_filters": true,
+  "successful_ordered_uploads": 2,
+  "draft_retry_id": 20,
+  "rejected_and_resubmitted": true,
+  "announcement_preview_and_withdrawal": true
+}

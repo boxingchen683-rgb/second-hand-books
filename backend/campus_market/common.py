@@ -68,9 +68,14 @@ def get_or_404(model, identifier):
     return obj
 
 
-def paginate(stmt, maximum=50):
+def pagination_params(maximum=50):
     page = integer(request.args.get('page', '1'), '页码', maximum=10000)
     size = integer(request.args.get('page_size', '12'), '每页数量', maximum=maximum)
+    return page, size
+
+
+def paginate(stmt, maximum=50):
+    page, size = pagination_params(maximum)
     rows = g.db.scalars(stmt.limit(size+1).offset((page-1)*size)).all()
     return rows[:size], dict(page=page, page_size=size, has_more=len(rows)>size)
 
@@ -83,7 +88,8 @@ def log_item(item, reason, actor_id=None):
     g.db.add(ItemLog(item_id=item.id, actor_id=actor_id, audit_status=item.audit_status,
                      trade_status=item.trade_status, reason=reason, snapshot={
                          'title': item.title, 'description': item.description, 'category_id': item.category_id,
-                         'campus_id': item.campus_id, 'price': str(item.price), 'seller_id': item.seller_id}))
+                         'campus_id': item.campus_id, 'price': str(item.price), 'seller_id': item.seller_id,
+                         'specifications': item.specifications or {}}))
 
 
 def notify(user_id, content, link=''):

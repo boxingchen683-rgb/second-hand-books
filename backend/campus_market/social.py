@@ -2,7 +2,7 @@ from flask import Blueprint, g
 import secrets
 from sqlalchemy import select, delete, or_
 from .models import (Favorite, Item, User, Review, Conversation, Message, Report,
-                     Order, Announcement, Notification, UserEvent, now)
+                     Order, Announcement, Notification, UserEvent, RETAIL_REFERENCE_STATUS, now)
 from .common import (ApiError, require_user, body, integer, text, get_or_404,
                      paginate, iso, notify, record_event)
 from .catalog import item_dict, accessible
@@ -56,7 +56,7 @@ def reviews(identifier):
 @require_user
 def create_conversation():
     item = get_or_404(Item, integer(body().get('item_id')))
-    if not accessible(item) or item.seller_id == g.user.id:
+    if item.trade_status == RETAIL_REFERENCE_STATUS or not accessible(item) or item.seller_id == g.user.id:
         raise ApiError('该商品不能发起留言', 409)
     conversation = g.db.scalar(select(Conversation).where(Conversation.item_id == item.id, Conversation.buyer_id == g.user.id))
     if not conversation:

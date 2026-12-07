@@ -19,6 +19,9 @@ test = ["pytest>=8,<9", "requests>=2.32,<3"]
 [tool.setuptools.packages.find]
 where = ["backend"]
 
+[tool.setuptools.package-data]
+campus_market = ["demo_products_data/*.json", "demo_products_data/*.jpg"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["backend"]

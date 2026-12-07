@@ -1,0 +1,61 @@
+{
+  "measure_seconds": 20,
+  "warmup_seconds": 5,
+  "total": 300,
+  "failures": 0,
+  "operations_per_second": 15.0,
+  "combined_process_cpu_seconds": 33.734,
+  "error_rate": 0.0,
+  "endpoints": {
+    "search": {
+      "count": 88,
+      "failures": 0,
+      "p50_seconds": 0.7862,
+      "p95_seconds": 1.1076,
+      "statuses": {
+        "200": 88
+      }
+    },
+    "listing": {
+      "count": 127,
+      "failures": 0,
+      "p50_seconds": 1.029,
+      "p95_seconds": 1.5783,
+      "statuses": {
+        "200": 127
+      }
+    },
+    "recommendation": {
+      "count": 68,
+      "failures": 0,
+      "p50_seconds": 2.4109,
+      "p95_seconds": 2.9669,
+      "statuses": {
+        "200": 68
+      }
+    },
+    "reservation": {
+      "count": 17,
+      "failures": 0,
+      "p50_seconds": 1.781,
+      "p95_seconds": 2.4778,
+      "statuses": {
+        "201/200": 17
+      }
+    }
+  },
+  "seed": 20261207,
+  "items": 1000,
+  "behaviors": 10000,
+  "concurrent_users": 20,
+  "threads": 8,
+  "logical_cpu_count": 16,
+  "platform": "Windows-11-10.0.26200-SP0",
+  "model": {
+    "version": "20261207T025746",
+    "items": 1000,
+    "feedback_pairs": 7877
+  },
+  "candidate": false,
+  "data_kind": "synthetic"
+}

@@ -1,0 +1,101 @@
+{
+  "data_kind": "synthetic",
+  "training_cutoff": "2026-11-10T00:00:00Z",
+  "k": 10,
+  "protocol": {
+    "label": "purchase",
+    "start": "2026-11-19T00:00:00Z",
+    "end": "2026-11-26T00:00:00Z",
+    "horizon_hours": 48,
+    "candidate_limit": 500,
+    "points": 48,
+    "with_positive": 24,
+    "positive_events": 24,
+    "eligible_positives": 24,
+    "retained_positives": 24
+  },
+  "users": 24,
+  "warning": "模拟数据仅验证实验代码，不能证明真实用户收益",
+  "results": {
+    "popular": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "ndcg": 0.0,
+      "fill_rate": 1.0,
+      "coverage": 0.098039,
+      "queries": 24,
+      "by_history": {
+        "sparse": {
+          "queries": 15,
+          "ndcg": 0.0,
+          "recall": 0.0
+        },
+        "active": {
+          "queries": 9,
+          "ndcg": 0.0,
+          "recall": 0.0
+        }
+      }
+    },
+    "content": {
+      "precision": 0.091667,
+      "recall": 0.916667,
+      "ndcg": 0.329783,
+      "fill_rate": 1.0,
+      "coverage": 0.480392,
+      "queries": 24,
+      "by_history": {
+        "sparse": {
+          "queries": 15,
+          "ndcg": 0.360935,
+          "recall": 1.0
+        },
+        "active": {
+          "queries": 9,
+          "ndcg": 0.277861,
+          "recall": 0.777778
+        }
+      }
+    },
+    "cf": {
+      "precision": 0.020833,
+      "recall": 0.208333,
+      "ndcg": 0.118796,
+      "fill_rate": 1.0,
+      "coverage": 0.411765,
+      "queries": 24,
+      "by_history": {
+        "sparse": {
+          "queries": 15,
+          "ndcg": 0.0,
+          "recall": 0.0
+        },
+        "active": {
+          "queries": 9,
+          "ndcg": 0.316791,
+          "recall": 0.555556
+        }
+      }
+    },
+    "hybrid": {
+      "precision": 0.033333,
+      "recall": 0.333333,
+      "ndcg": 0.1462,
+      "fill_rate": 1.0,
+      "coverage": 0.411765,
+      "queries": 24,
+      "by_history": {
+        "sparse": {
+          "queries": 15,
+          "ndcg": 0.041493,
+          "recall": 0.133333
+        },
+        "active": {
+          "queries": 9,
+          "ndcg": 0.320712,
+          "recall": 0.666667
+        }
+      }
+    }
+  }
+}

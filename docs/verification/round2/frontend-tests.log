@@ -1,0 +1,11 @@
+✔ a delayed recommendation failure leaves the latest items and announcement usable (24.2578ms)
+✔ a late authentication error does not clear a newer session (1.7716ms)
+✔ a failed submission preserves the successfully saved draft for retry (23.862ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 192.3171

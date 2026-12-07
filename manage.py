@@ -78,7 +78,8 @@ def main():
                 create_administrator(g.db, username, password)
                 print('管理员账号已建立。')
             elif args.action=='seed-demo':
-                print('已写入明确标记的构造演示数据。' if seed_demo(g.db) else '已有演示数据，本次未重复写入。')
+                added = seed_demo(g.db, app.config['UPLOAD_DIR'])
+                print('已导入附真实资料与图片的交易演示商品。' if added else '已有演示数据，本次未重复写入。')
                 print('本地演示账号：demo_admin / demo_seller / demo_buyer；演示密码：DemoCampus2026!')
             elif args.action=='train':
                 from campus_market.recommendation.service import train

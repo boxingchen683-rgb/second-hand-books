@@ -1,0 +1,375 @@
+{
+  "data_kind": "synthetic",
+  "total": 30,
+  "passed": 30,
+  "cases": [
+    {
+      "query": "同济 高数",
+      "filters": {},
+      "expected": [
+        1,
+        2
+      ],
+      "received": [
+        1,
+        2
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "高数",
+      "filters": {},
+      "expected": [
+        1,
+        2
+      ],
+      "received": [
+        1,
+        2
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "高等数学",
+      "filters": {},
+      "expected": [
+        1,
+        2
+      ],
+      "received": [
+        1,
+        2
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "同济版高等数学",
+      "filters": {},
+      "expected": [
+        1
+      ],
+      "received": [
+        1
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "同济 高数",
+      "filters": {
+        "sort": "price_asc"
+      },
+      "expected": [
+        2,
+        1
+      ],
+      "received": [
+        2,
+        1
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "同济 高数",
+      "filters": {
+        "max_price": "15"
+      },
+      "expected": [
+        2
+      ],
+      "received": [
+        2
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "同济 高数",
+      "filters": {
+        "max_price": "25",
+        "min_price": "20"
+      },
+      "expected": [
+        1
+      ],
+      "received": [
+        1
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "同济 高数",
+      "filters": {
+        "category_id": 1
+      },
+      "expected": [
+        1
+      ],
+      "received": [
+        1
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "同济 高数",
+      "filters": {
+        "campus_id": 2
+      },
+      "expected": [
+        2
+      ],
+      "received": [
+        2
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "同济 高数",
+      "filters": {
+        "page_size": 1
+      },
+      "expected": [
+        1
+      ],
+      "received": [
+        1
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "同济 高数",
+      "filters": {
+        "page_size": 1,
+        "page": 2
+      },
+      "expected": [
+        2
+      ],
+      "received": [
+        2
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "高数 羽毛球",
+      "filters": {},
+      "expected": [],
+      "received": [],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "Python 编程",
+      "filters": {},
+      "expected": [
+        3
+      ],
+      "received": [
+        3
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "Ｐｙｔｈｏｎ",
+      "filters": {},
+      "expected": [
+        3
+      ],
+      "received": [
+        3
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "PYTHON",
+      "filters": {},
+      "expected": [
+        3
+      ],
+      "received": [
+        3
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "计算机组成原理",
+      "filters": {},
+      "expected": [
+        4,
+        5
+      ],
+      "received": [
+        4,
+        5
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "计组",
+      "filters": {},
+      "expected": [
+        5,
+        4
+      ],
+      "received": [
+        5,
+        4
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "USB-C",
+      "filters": {},
+      "expected": [
+        6
+      ],
+      "received": [
+        6
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "ｕｓｂ－ｃ",
+      "filters": {},
+      "expected": [
+        6
+      ],
+      "received": [
+        6
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "键盘 USB-C",
+      "filters": {},
+      "expected": [
+        6
+      ],
+      "received": [
+        6
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "蓝牙 耳机",
+      "filters": {},
+      "expected": [
+        7
+      ],
+      "received": [
+        7
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "仅有备注",
+      "filters": {},
+      "expected": [
+        7
+      ],
+      "received": [
+        7
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "100% 全新",
+      "filters": {},
+      "expected": [
+        8
+      ],
+      "received": [
+        8
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "100_",
+      "filters": {},
+      "expected": [],
+      "received": [],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "稀有黑胶唱片",
+      "filters": {},
+      "expected": [],
+      "received": [],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "未审核教材",
+      "filters": {},
+      "expected": [],
+      "received": [],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "卖家停用商品",
+      "filters": {},
+      "expected": [],
+      "received": [],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "已售用书",
+      "filters": {},
+      "expected": [],
+      "received": [],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "　高数　 同济  ",
+      "filters": {},
+      "expected": [
+        1,
+        2
+      ],
+      "received": [
+        1,
+        2
+      ],
+      "status": 200,
+      "passed": true
+    },
+    {
+      "query": "羽毛球",
+      "filters": {
+        "condition": "轻微使用"
+      },
+      "expected": [
+        9
+      ],
+      "received": [
+        9
+      ],
+      "status": 200,
+      "passed": true
+    }
+  ]
+}

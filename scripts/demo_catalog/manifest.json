@@ -1,0 +1,121 @@
+{
+  "checked_on": "2026-12-07",
+  "items": [
+    {
+      "key": "ikea-frakta",
+      "title": "宜家 FRAKTA 弗拉塔 大号蓝色编织袋",
+      "category_id": 3,
+      "price": "5.00",
+      "description": "蓝色大号手提编织袋，商品页规格为 55 × 37 × 35 厘米，容量 71 升。可用于收纳、购物和搬运。",
+      "reference": {
+        "source_name": "宜家中国商品页",
+        "source_url": "https://www.ikea.cn/cn/en/p/frakta-carrier-bag-large-blue-00611114/",
+        "price_label": "宜家页面公开标价",
+        "photo": {
+          "author": "Andrea014",
+          "source_url": "https://commons.wikimedia.org/wiki/File:IKEA-Tasche.JPG",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "note": "同系列早期款外观实拍。图片做了缩放和 JPEG 压缩。"
+        }
+      }
+    },
+    {
+      "key": "raspberry-pi-4-2gb",
+      "title": "树莓派 Raspberry Pi 4 Model B 2GB",
+      "category_id": 2,
+      "price": "349.00",
+      "description": "2GB 内存版单板计算机，配有两个 Micro HDMI 接口、两个 USB 3.0 接口以及千兆以太网口，通过 USB-C 供电。",
+      "reference": {
+        "source_name": "斑梨电子商品页",
+        "source_url": "https://www.spotpear.cn/shop/raspberry-pi-2gb.html",
+        "price_label": "斑梨电子历史标价",
+        "photo": {
+          "author": "Suyash.dwivedi",
+          "source_url": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_4,_2_GB_RAM_version_4.jpg",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "note": "2GB 版本的实拍图。图片做了缩放和 JPEG 压缩。"
+        }
+      }
+    },
+    {
+      "key": "airpods-4",
+      "title": "Apple AirPods 4 无线耳机",
+      "category_id": 2,
+      "price": "999.00",
+      "description": "苹果第四代开放式无线耳机，搭载 H2 芯片并配备 USB-C 充电盒。价格对应 2024 年发布的标准版。",
+      "reference": {
+        "source_name": "Apple 中国上市公告",
+        "source_url": "https://www.apple.com.cn/newsroom/2024/09/apple-introduces-all-new-airpods-4-with-industry-defining-audio-and-design/",
+        "price_label": "2024 年标准版官方首发价",
+        "photo": {
+          "author": "AppleFans 1",
+          "source_url": "https://commons.wikimedia.org/wiki/File:Airpods_4.jpg",
+          "license": "CC0 1.0",
+          "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "note": "AirPods 4 系列外观实拍。图片做了缩放和 JPEG 压缩。"
+        }
+      }
+    },
+    {
+      "key": "dualsense-white",
+      "title": "索尼 PlayStation DualSense 无线控制器 白色",
+      "category_id": 2,
+      "price": "529.00",
+      "description": "PS5 的经典黑白配色无线控制器，支持触觉反馈和自适应扳机。具体反馈效果取决于游戏支持。",
+      "reference": {
+        "source_name": "PlayStation 中国产品页",
+        "source_url": "https://www.playstation.com/zh-hans-cn/accessories/dualsense-wireless-controller/",
+        "price_label": "2021 年国行首发价",
+        "price_url": "https://www.ithome.com/0/555/682.htm",
+        "photo": {
+          "author": "Alex Cochrane",
+          "source_url": "https://commons.wikimedia.org/wiki/File:Playstation_DualSense_Controller.png",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "note": "首发白色款实拍。图片做了缩放并由 PNG 转为 JPEG。"
+        }
+      }
+    },
+    {
+      "key": "xiaomi-band-8",
+      "title": "小米手环 8 标准版",
+      "category_id": 4,
+      "price": "239.00",
+      "description": "配有 1.62 英寸 AMOLED 屏幕和快拆腕带，支持运动记录。价格对应 2023 年发布的标准版。",
+      "reference": {
+        "source_name": "小米官网产品页",
+        "source_url": "https://www.mi.com/global/product/xiaomi-smart-band-8/",
+        "price_label": "2023 年标准版中国大陆首发价",
+        "price_url": "https://m.cnmo.com/news/755118.html",
+        "photo": {
+          "author": "DeadJacb",
+          "source_url": "https://commons.wikimedia.org/wiki/File:Xiaomi_Mi_Band_8.jpg",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "note": "小米手环 8 实拍，拍摄者已更换腕带。图片做了缩放和 JPEG 压缩。"
+        }
+      }
+    },
+    {
+      "key": "logitech-m185",
+      "title": "罗技 Logitech M185 无线鼠标 黑色灰边",
+      "category_id": 2,
+      "price": "45.00",
+      "description": "黑色灰边的 M185 办公鼠标，左右对称。通过随附的 USB 接收器连接，使用 2.4 GHz 无线通信。",
+      "reference": {
+        "source_name": "京东商品页",
+        "source_url": "https://item.jd.com/product/pWrkPb75a1pc2I1p5op2pw.html",
+        "price_label": "京东页面公开标价",
+        "photo": {
+          "author": "Hayden Schiff",
+          "source_url": "https://commons.wikimedia.org/wiki/File:Logitech_M185_mouse_HS05.jpg",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "note": "M185 黑色灰边款实拍。图片做了缩放和 JPEG 压缩。"
+        }
+      }
+    }
+  ]
+}

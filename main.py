@@ -1,4 +1,4 @@
-"""Run this file with E:\\biyesheji\\.venv in PyCharm."""
+"""Run this file in PyCharm using the current project's .venv interpreter."""
 import os
 import sys
 import threading

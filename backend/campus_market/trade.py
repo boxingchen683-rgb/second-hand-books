@@ -2,7 +2,7 @@
 from datetime import datetime, timezone, timedelta
 from flask import Blueprint, g, request, current_app
 from sqlalchemy import select, update
-from .models import Item, User, Order, OrderLog, Review, UserEvent, now
+from .models import Item, User, Order, OrderLog, Review, UserEvent, RETAIL_REFERENCE_STATUS, now
 from .common import (ApiError, body, text, integer, require_user, paginate,
                      iso, log_item, notify, record_event)
 
@@ -117,6 +117,8 @@ def create_order():
         if existing.item_id != item_id:
             raise ApiError('同一请求标识不能用于不同商品', 409)
         return {'data': order_dict(existing)}
+    if item.trade_status == RETAIL_REFERENCE_STATUS:
+        raise ApiError('零售参考商品仅供浏览和收藏', 409)
     if item.seller_id == g.user.id:
         raise ApiError('不能购买自己发布的商品', 409)
     if g.db.get(User, item.seller_id).status != 'active':

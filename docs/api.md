@@ -29,7 +29,7 @@
 | --- | --- | --- |
 | GET /health | 无 | 仅进程存活，不等于数据库已就绪 |
 | GET /meta | 无 | 分类、校区、成色、是否演示环境 |
-| GET /items | q、category_id、campus_id、condition、min_price、max_price、sort、page、page_size | 公共可交易列表 |
+| GET /items | q、category_id、campus_id、condition、min_price、max_price、sort、kind、分页 | 审核通过的在售商品及零售参考，kind 可取 all、trade、reference |
 | GET /items/{id} | 无 | 商品详情；私有状态仅发布者/管理员可见 |
 | GET /me/items | 分页 | 自己发布的商品 |
 | POST /items | 商品字段 | 保存为草稿，返回商品id |
@@ -39,7 +39,9 @@
 | POST /images | multipart/form-data，file | 上传并返回图片id、url |
 | GET /media/{key} | 无 | 检查关联商品/图片所有者权限 |
 
-商品字段：title、description、price、category_id、campus_id、condition、meetup_location、image_ids。标题2至100字、描述10至3000字、价格大于0且最多两位小数、最多6张图片。单图最多5MB、2000万像素，接受JPEG/PNG/WebP，统一重新编码。可选排序 newest、price_asc、price_desc、relevance。关键词采用匹配及标题命中优先，当前不是语义检索。
+商品字段为 title、description、price、category_id、campus_id、condition、meetup_location、image_ids。标题 2 至 100 字，描述 10 至 3000 字，价格大于 0 且最多两位小数，最多 6 张图片。单图最多 5 MB、2000 万像素，接受 JPEG、PNG、WebP，统一重新编码。可选排序为 newest、price_asc、price_desc、relevance。填写 q 后默认按相关性，支持空白分词、全半角大小写归一、校园简称等价匹配。填写 newest 或价格排序时按指定排序，所有公开资格及筛选参数仍生效。
+
+分类项含 `spec_kind`。教材的可选 `specifications` 含 `edition` 和最多 6 个 `isbns`，数码的可选规格含 `model`。ISBN 支持常见分隔符并校验校验位。提交 `null` 清空规格，同分类编辑时省略该字段会保留原值。旧版商品仍可从标题和描述匹配完整书号或型号。
 
 ## 订单与评价
 
@@ -79,28 +81,34 @@
 
 | 方法与路径 | 主要输入 | 结果 |
 | --- | --- | --- |
-| GET /recommendations | limit=1至30，strategy=hybrid/content/cf/popular | 商品及reason；meta包含模型版本、推荐日志id、回退标记和候选数 |
+| GET /recommendations | limit=1至30，strategy=hybrid/content/cf/popular | 商品、推荐理由。meta 提供模型版本、请求编号、回退标记、候选数和曝光开关 |
+| POST /recommendations/{request_id}/exposures | item_ids，1 至 30 个商品编号 | 启用曝光采集时，登录用户可上报本人该次响应中的商品。重复上报去重，返回本次新增数量 |
 | POST /events | item_id、event_type=view或exposure | 登录用户行为，同一用户商品类型按天去重 |
 
 收藏、订单、完成交易信号由相应后端业务写入，客户端不能上报purchase等强信号。训练命令和离线评测不开放为公共HTTP接口。
+
+推荐日志的顺位和商品来自最终接口响应。曝光采集默认关闭，在已取得参与者同意的试用环境中可配置 `RECOMMENDATION_EXPOSURES=true`。
 
 ## 管理员接口
 
 | 方法与路径 | 主要输入 | 结果 |
 | --- | --- | --- |
-| GET /admin/users | 分页 | 用户列表 |
+| GET /admin/users | q、status、number、分页 | 按账号、昵称、状态或精确编号定位 |
 | PATCH /admin/users/{id} | status=active/disabled、reason | 启禁用；禁止通过此接口停用管理员 |
-| GET /admin/items | audit_status、分页 | 商品审核列表 |
+| GET /admin/items | audit_status、q、number、分页 | 商品审核列表及实拍和规格 |
+| GET /admin/items/{id}/history | 分页 | 商品状态、时间及审核说明 |
 | POST /admin/items/{id}/review | decision=approved/rejected/blocked、reason | 审核或违规屏蔽 |
-| GET /admin/orders | status、分页 | 订单列表 |
+| GET /admin/orders | status、number、分页 | 按状态或精确编号查询订单 |
 | POST /admin/orders/{id}/resolve | decision=cancelled/resume、reason | 争议处理；不能指定completed |
-| GET /admin/reports | 分页 | 举报列表 |
+| GET /admin/reports | status、分页 | 举报对象摘要及处理结果，unresolved 包含待受理和处理中 |
 | PATCH /admin/reports/{id} | status=processing/resolved/dismissed、result | 处理并通知举报者 |
 | GET /admin/announcements | 分页 | 包括已撤回公告 |
 | POST /admin/announcements | title、content | 创建公告 |
 | PATCH /admin/announcements/{id} | title、content、published中的待更新字段 | 编辑、发布或撤回 |
-| GET /admin/statistics | 无 | 用户数、商品数、订单数、登记金额、分类、30天趋势 |
-| GET /admin/logs | 分页 | 后台操作记录 |
+| GET /admin/statistics | days，默认 30 | 历史累计，在售及零售参考数，在售分类及成交趋势 |
+| GET /admin/logs | action、target_id、分页 | 按动作和对象编号查询后台记录 |
+
+在售口径为审核通过、可预约且卖家状态有效。累计成交笔数及金额基于已完成订单及金额快照。`period` 提供北京时间起止日、笔数和金额。`trend` 按同一范围汇总有成交的日期。
 
 争议取消需要 `handover_resolved: true` 表示已核实未交接或已归还；恢复已超时订单需要未来的 `meetup_at`。该确认必须建立在管理员实际核实基础上，不能由平台自动推断。
 

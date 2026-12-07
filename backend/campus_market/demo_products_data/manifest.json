@@ -1,0 +1,219 @@
+[
+  {
+    "key": "python-crash-course-3",
+    "title": "《Python编程：从入门到实践》第3版",
+    "specifications": {"edition": "第3版", "isbns": ["9787115613639"]},
+    "category_id": 1,
+    "demo_price": "25.00",
+    "condition": "轻微使用",
+    "description": "埃里克·马瑟斯著，人民邮电出版社出版的第 3 版简体中文纸质教材，ISBN 9787115613639。前半部分讲 Python 基础，后半部分通过游戏、数据可视化和 Web 应用练习编程。",
+    "source": {
+      "name": "三民书店中文版目录",
+      "url": "https://www.sanmin.com.tw/product/index/011916628",
+      "price_note": "图书人民币定价 ¥109.80"
+    },
+    "photos": [
+      {"name": "三民书店展示的中文版封面", "url": "https://www.sanmin.com.tw/product/index/011916628"}
+    ]
+  },
+  {
+    "key": "logitech-k380",
+    "title": "罗技 Logitech K380 多设备蓝牙键盘",
+    "specifications": {"model": "K380"},
+    "category_id": 2,
+    "demo_price": "68.00",
+    "condition": "几乎全新",
+    "description": "K380 是采用圆形键帽的紧凑型无线键盘，通过蓝牙连接，可在最多三台已配对设备之间切换。图中为该型号的 CJK 键位版本。",
+    "source": {
+      "name": "罗技 K380 产品资料",
+      "url": "https://www.logitech.com/content/dam/logitech/zh/business/pdf/k380-multi-device-bluetooth-keyboard.pdf"
+    },
+    "photos": [
+      {"name": "K380 实拍原页", "url": "https://commons.wikimedia.org/wiki/File:Logitech_K380_CJK_Keyboard.jpg", "author": "Cangjie6", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0/", "note": "缩放后展示"}
+    ]
+  },
+  {
+    "key": "ikea-tertial",
+    "title": "宜家 TERTIAL 特提亚 工作灯 深灰色",
+    "category_id": 3,
+    "demo_price": "35.00",
+    "condition": "轻微使用",
+    "description": "深灰色夹式工作灯，灯臂和灯罩角度可调，可将光线指向书桌或工作区域。灯泡配置见当地商品说明。",
+    "source": {
+      "name": "宜家中国商品页",
+      "url": "https://www.ikea.cn/cn/en/p/tertial-work-lamp-dark-grey-30355438/",
+      "price_note": "宜家中国页面公开标价 ¥89.99"
+    },
+    "photos": [
+      {"name": "宜家同系列深灰色商品图", "url": "https://www.ikea.com/us/en/p/tertial-work-lamp-dark-gray-20355434/"}
+    ]
+  },
+  {
+    "key": "yonex-nanoray-10",
+    "title": "尤尼克斯 YONEX NANORAY 10 羽毛球拍（单支）",
+    "category_id": 4,
+    "demo_price": "45.00",
+    "condition": "轻微使用",
+    "description": "尤尼克斯 NANORAY 系列入门羽毛球拍，型号 NANORAY 10（NR10）。图片展示一支球拍的拍面、拍杆和握柄。",
+    "source": {
+      "name": "动库商城 NR10 商品页",
+      "url": "https://www.dku51.com/goods-2607.html",
+      "price_note": "动库商城页面标价 ¥234.00"
+    },
+    "photos": [
+      {"name": "NR10 实拍原页", "url": "https://commons.wikimedia.org/wiki/File:Yonex_Nanoray_10.jpg", "author": "Dllu", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0/", "note": "缩放后展示"}
+    ]
+  },
+  {
+    "key": "hello-algo",
+    "title": "《Hello 算法》数据结构与算法纸质教材",
+    "specifications": {"isbns": ["9787115637505"]},
+    "category_id": 1,
+    "demo_price": "18.00",
+    "condition": "轻微使用",
+    "description": "靳宇栋（Krahets）著，人民邮电出版社出版，ISBN 9787115637505。用图解和可运行的代码介绍数据结构、查找、排序及常用算法。",
+    "source": {
+      "name": "作者的纸质书介绍",
+      "url": "https://www.hello-algo.com/chapter_paperbook/",
+      "price_note": "图书人民币定价 ¥129.80",
+      "price_url": "https://detail.youzan.com/show/goods?alias=2ogfmrel9psb5fq"
+    },
+    "photos": [
+      {"name": "作者发布的纸质书实拍", "url": "https://www.hello-algo.com/chapter_paperbook/", "author": "Krahets", "license": "CC BY-NC-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/", "note": "缩放后展示"}
+    ]
+  },
+  {
+    "key": "sony-wh1000xm3",
+    "title": "索尼 WH-1000XM3 折叠式无线降噪耳机",
+    "specifications": {"model": "WH-1000XM3"},
+    "category_id": 2,
+    "demo_price": "89.00",
+    "condition": "几乎全新",
+    "description": "黑色头戴式无线降噪耳机，支持蓝牙，配备 QN1 降噪处理器，耳罩可折叠收纳。实拍展示耳机折叠放入收纳盒的状态。",
+    "source": {
+      "name": "索尼中国发布资料",
+      "url": "https://www.sony.com.cn/content/sonyportal/zh-cn/cms/newscenter/product/2018/20180910-1.html",
+      "price_note": "2018 年京东上市报道价 ¥2,899",
+      "price_url": "https://m.ithome.com/html/390648.htm"
+    },
+    "photos": [
+      {"name": "WH-1000XM3 实拍原页", "url": "https://commons.wikimedia.org/wiki/File:Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.jpg", "author": "www.digitalpush.net", "license": "CC BY 4.0", "license_url": "https://creativecommons.org/licenses/by/4.0/", "note": "缩放后展示"}
+    ]
+  },
+  {
+    "key": "ikea-skadis",
+    "title": "宜家 SKÅDIS 斯考迪斯 白色收纳洞洞板 56×56 cm",
+    "category_id": 3,
+    "demo_price": "20.00",
+    "condition": "几乎全新",
+    "description": "边长 56 厘米的白色收纳洞洞板，可按需要搭配挂钩、盒子等同系列配件，整理桌面附近的文具和小物件。配件单独选购。",
+    "source": {
+      "name": "宜家中国商品页",
+      "url": "https://www.ikea.cn/cn/en/p/skadis-pegboard-white-30320806/",
+      "price_note": "宜家中国页面公开标价 ¥99.99"
+    },
+    "photos": [
+      {"name": "宜家同规格白色商品图", "url": "https://www.ikea.com/us/en/p/skadis-pegboard-white-00320803/"}
+    ]
+  },
+  {
+    "key": "nalgene-blue-1l",
+    "title": "Nalgene 乐基因 1000 mL 透明蓝色宽口运动水壶",
+    "category_id": 4,
+    "demo_price": "15.00",
+    "condition": "全新",
+    "description": "标称容量 1000 mL 的透明蓝色宽口运动水壶，带旋盖和瓶身刻度。图片展示同系列早期款的瓶身和瓶盖外观。",
+    "source": {
+      "name": "什么值得买收录的透明蓝色商品页",
+      "url": "https://www.smzdm.com/p/124951194/",
+      "price_note": "公开历史活动价 ¥189"
+    },
+    "photos": [
+      {"name": "Nalgene 宽口壶实拍原页", "url": "https://commons.wikimedia.org/wiki/File:Blue_1000_ml_Nalgene_everyday_wide_mouth_bottle_1.JPG", "author": "BrokenSphere", "license": "CC BY-SA 3.0", "license_url": "https://creativecommons.org/licenses/by-sa/3.0/", "note": "缩放后展示"}
+    ]
+  },
+  {
+    "key": "kala-ka-15s",
+    "title": "Kala KA-15S Soprano 尤克里里",
+    "category_id": 5,
+    "demo_price": "95.00",
+    "condition": "轻微使用",
+    "description": "Kala 的 Soprano（高音型）四弦尤克里里，型号 KA-15S，桃花心木琴身，采用缎面涂装。",
+    "source": {
+      "name": "Kala 品牌商品页",
+      "url": "https://kalabrand.com/products/ka-15s",
+      "price_note": "美国品牌官网标价 US$69"
+    },
+    "photos": [
+      {"name": "Kala KA-15S 官方正面商品图", "url": "https://kalabrand.com/products/ka-15s"}
+    ]
+  },
+  {
+    "key": "ikea-fejka",
+    "title": "宜家 FEJKA 菲卡 人造迷迭香桌面盆栽",
+    "category_id": 6,
+    "demo_price": "12.00",
+    "condition": "几乎全新",
+    "description": "宜家菲卡系列迷迭香造型装饰盆栽，盆径 9 厘米，货号 403.821.15。可用于桌面或搁板陈设，无需浇水。",
+    "source": {
+      "name": "宜家中国商品页",
+      "url": "https://www.ikea.cn/cn/zh/p/fejka-fei-qia-ren-zao-pen-zai-zhi-wu-mi-die-xiang-40382115/",
+      "price_note": "宜家中国页面公开标价 ¥29.99"
+    },
+    "photos": [
+      {"name": "宜家同货号商品图", "url": "https://www.ikea.com/jp/en/p/fejka-artificial-potted-plant-rosemary-40382115/"}
+    ]
+  },
+  {
+    "key": "college-reading-writing",
+    "title": "《The Word on College Reading and Writing》大学英语读写教材",
+    "specifications": {"isbns": ["9781636350288"]},
+    "category_id": 1,
+    "demo_price": "16.00",
+    "condition": "轻微使用",
+    "description": "Open Oregon Educational Resources 出版的英语读写教材，纸质书 ISBN 9781636350288，带有阅读策略、大学写作过程及资料引用等模块。",
+    "source": {
+      "name": "Open Oregon 出版页（附纸质书订购）",
+      "url": "https://openoregon.pressbooks.pub/wrd/"
+    },
+    "photos": [
+      {"name": "BCcampus 收录的纸质教材封面", "url": "https://collection.bccampus.ca/textbook/7YMkJgLt/", "author": "Open Oregon Educational Resources", "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "note": "缩放后展示"}
+    ]
+  },
+  {
+    "key": "tongji-calculus-8",
+    "title": "同济版《高等数学》第八版 上下册",
+    "specifications": {"edition": "第八版", "isbns": ["9787040589818", "9787040588682"]},
+    "category_id": 1,
+    "demo_price": "28.00",
+    "condition": "轻微使用",
+    "description": "同济大学数学科学学院编，高等教育出版社出版。上册 ISBN 9787040589818，包含函数与极限、微分及积分；下册 ISBN 9787040588682，包含空间解析几何、多元函数微积分和无穷级数等。",
+    "source": {
+      "name": "三民书店上册书目信息",
+      "url": "https://www.sanmin.com.tw/product/index/012008056",
+      "price_note": "图书人民币定价，上册 ¥56.80，下册 ¥46.50",
+      "price_url": "https://xuanshu.hep.com.cn/front/book/findBookDetail?bookId=62bc8b97938b7cc2960eebb7"
+    },
+    "photos": [
+      {"name": "三民书店展示的上册封面", "url": "https://www.sanmin.com.tw/product/index/012008056"},
+      {"name": "三民书店展示的下册封面", "url": "https://www.sanmin.com.tw/product/index/011938322"}
+    ]
+  },
+  {
+    "key": "pelican-1010",
+    "title": "Pelican 派力肯 1010 Micro Case 便携数码配件收纳盒",
+    "specifications": {"model": "1010-025-100"},
+    "category_id": 2,
+    "demo_price": "22.00",
+    "condition": "全新",
+    "description": "型号 1010-025-100，透明硬壳小型收纳盒，带黑色内衬和挂扣，可用于放置尺寸合适的小型数码配件。内尺寸约 11.1 × 7.3 × 4.3 厘米。",
+    "source": {
+      "name": "Pelican 官方商品页",
+      "url": "https://www.pelican.com/us/en/product/cases/1010?sku=1010-025-100",
+      "price_note": "美国品牌官网标价 US$20.95"
+    },
+    "photos": [
+      {"name": "Pelican 1010 官方商品图", "url": "https://www.pelican.com/us/en/product/cases/1010?sku=1010-025-100"}
+    ]
+  }
+]

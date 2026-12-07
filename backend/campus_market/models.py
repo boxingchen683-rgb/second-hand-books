@@ -3,11 +3,17 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from sqlalchemy import (String, Text, Integer, DateTime, Numeric, ForeignKey, JSON,
                         UniqueConstraint, CheckConstraint, Index)
+from sqlalchemy.dialects.mysql import DATETIME
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
 def now():
     return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+# Recommendation cutoffs compare precise UTC instants, including immediately after publishing.
+activity_time = DateTime().with_variant(DATETIME(fsp=6), 'mysql')
+RETAIL_REFERENCE_STATUS = 'reference'
 
 
 class Base(DeclarativeBase):
@@ -57,11 +63,13 @@ class AuthSession(Base):
 
 class Item(Entity, Base):
     __tablename__ = 'items'
+    created_at: Mapped[datetime] = mapped_column(activity_time, default=now)
     seller_id: Mapped[int] = mapped_column(ForeignKey('users.id'), index=True)
     category_id: Mapped[int] = mapped_column(ForeignKey('categories.id'))
     campus_id: Mapped[int] = mapped_column(ForeignKey('campuses.id'))
     title: Mapped[str] = mapped_column(String(100))
     description: Mapped[str] = mapped_column(Text)
+    specifications: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     condition: Mapped[str] = mapped_column(String(20))
     meetup_location: Mapped[str] = mapped_column(String(120))
@@ -86,6 +94,7 @@ class ImageAsset(Entity, Base):
 
 class ItemLog(Entity, Base):
     __tablename__ = 'item_logs'
+    created_at: Mapped[datetime] = mapped_column(activity_time, default=now)
     item_id: Mapped[int] = mapped_column(ForeignKey('items.id'), index=True)
     actor_id: Mapped[int | None] = mapped_column(ForeignKey('users.id'))
     audit_status: Mapped[str] = mapped_column(String(20))
@@ -179,6 +188,7 @@ class Announcement(Entity, Base):
 
 class UserEvent(Entity, Base):
     __tablename__ = 'user_events'
+    created_at: Mapped[datetime] = mapped_column(activity_time, default=now)
     user_id: Mapped[int] = mapped_column(ForeignKey('users.id'))
     item_id: Mapped[int] = mapped_column(ForeignKey('items.id'))
     event_type: Mapped[str] = mapped_column(String(20))
